@@ -21,6 +21,29 @@ English | [简体中文](README.zh-CN.md)
 
 ---
 
+## Comparison vs. 4× Xilinx LogiCORE FFT v9.1
+
+A single Xilinx FFT v9.1 (*Pipelined, Streaming I/O*) core processes **1 sample/clock**. Matching UltraFFT's **4 samples/clock** continuous throughput at the same clock rate requires instantiating **4× Xilinx FFT IP** cores plus a 4-to-1 / 1-to-4 ping-pong frame serializer/deserializer buffer.
+
+*(16-bit data `fix16_12`, 16-bit phase factor, Scaled Convergent Rounding, Natural Order Output, 184.32 MHz clock → 737.28 MSPS)*
+
+| FFT Size ($N$) | Metric | **UltraFFT v1.0** (100% Ping-Pong) | **4× Xilinx FFT v9.1** (+ Frame Mux) | Advantage |
+| :---: | :--- | :---: | :---: | :--- |
+| **256** | Latency (cycles) | **221** | ~880 *(+64 mux)* | **~75% lower** |
+| | BRAM36 / DSP48 | 14.5 / 36 | ~9 / 36 | Same DSP, 4× lower latency |
+| **1024** | Latency (cycles) | **749** | ~3,170 *(+256 mux)* | **~76% lower** |
+| | BRAM36 / DSP48 | **18.0** / 48 | ~26 / 48 | **~30% less BRAM**, same DSP |
+| **4096** | Latency (cycles) | **2,861** | **12,441** *(+1,024 mux)* | **77.0% lower** |
+| | BRAM36 / DSP48 | **71.0** / 60 | ~84 / 60 | **~15% less BRAM**, same DSP |
+| **16384** | Latency (cycles) | **11,273** | **49,324** *(+4,096 mux)* | **77.1% lower (4.4× faster)** |
+| | BRAM36 / DSP48 | 328.0 / 72 *(128 / 63¹)* | **313** / **72** *(Vivado measured)* | Comparable BRAM/DSP *(−59% BRAM¹)* |
+| | NMSE (Gaussian) | **-73.56 dB** ($< 4$ LSB) | **-73.76 dB** ($\le 4$ LSB) | Equivalent precision |
+| **General** | Source & Portability | **Open-source SV (FPGA/ASIC)** | Closed-source Xilinx-only | No external frame mux needed |
+
+> ¹ Single-buffer 50% duty-cycle + 3-multiplier Gauss complex multiply variant measured on Virtex-7 (`xc7vx690t-ffg1927`): **128 BRAM36, 63 DSP48**. See [docs/UltraFFT_IP_Guide.md](docs/UltraFFT_IP_Guide.md#63-comparison-with-4-xilinx-logicore-fft-v91) for detailed breakdown and assumptions.
+
+---
+
 ## Repository Layout
 
 ```text

@@ -144,10 +144,11 @@ def compute_ip_metrics(cfg: dict) -> dict:
     total_bram18 = comm_bram18 + rev_bram18 + tw_bram18
     total_bram36 = total_bram18 / 2.0
 
-    # 4) DSP48 slices: each stage has 3 complex multipliers x 4 real multiplies = 12 multiplies
-    #    Xilinx DSP48E2 natively handles 27x18 signed; wider operands require 2 DSPs per multiply.
+    # 4) DSP48 slices: stages 0..M-2 each have 3 complex multipliers x 4 real multiplies = 12 multiplies.
+    #    Stage M-1 has constant TW_UNITY = 1 + 0j, which synthesis constant-folds to 0 DSPs.
+    #    Xilinx DSP48E2 natively handles 27x18 signed; wider operands require multiple DSPs per multiply.
     dsp_per_real_mul = math.ceil(sum_w / 25) * math.ceil(tw / 18)
-    btf_dsp = num_stages * 3 * 4 * dsp_per_real_mul
+    btf_dsp = max(0, num_stages - 1) * 3 * 4 * dsp_per_real_mul
 
     # 5) Analytical LUT & FF estimates
     #    Per stage: commutator muxes + address gen + butterfly add/sub + round/sat
@@ -1247,7 +1248,7 @@ def run_self_test() -> int:
     # Check default 16384-pt metrics
     m_def = compute_ip_metrics(win.get_config())
     assert m_def["lat_total"] == 11273, f"Expected 11273, got {m_def['lat_total']}"
-    assert m_def["dsp48"] == 84, f"Expected 84 DSPs, got {m_def['dsp48']}"
+    assert m_def["dsp48"] == 72, f"Expected 72 DSPs, got {m_def['dsp48']}"
 
     # Switch to 256-pt, 12-bit data, 14-bit twiddle, HALF_UP, no bit-rev
     win.cmb_fft_point.setCurrentIndex(win.cmb_fft_point.findData(256))
