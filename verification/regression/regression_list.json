@@ -1,0 +1,414 @@
+{
+  "version": "1.0",
+  "description": "UltraFFT Repeatable Cocotb + Verilator Regression Suites",
+  "suites": {
+    "smoke": "Fast P0 sanity suite (zeros, impulse, tones, OFDM, latency, 5-frame streaming)",
+    "unit": "Dimension 1: Sub-module unit tests (TW ROM, BTF, Commutator, Bit-Rev)",
+    "functional": "Dimension 2: All top-level mathematical & signal tests (F-SIG-01..10)",
+    "arithmetic": "Dimension 3: Scaling, extremes, directed per-stage overflow, rounding bias",
+    "timing": "Dimension 4: Latency, back-to-back streaming, gaps, mid-frame reset, scale switch, bubbles",
+    "param_matrix": "Dimension 5 & 6: Multi-config IP generator matrix (N=16..16384), negative CLI, Verilator -Wall lint",
+    "p0": "All P0 release-gating tests across every dimension",
+    "full": "Complete regression of all test cases"
+  },
+  "tests": [
+    {
+      "id": "U-TW-01",
+      "priority": "P1",
+      "suites": ["unit", "full"],
+      "kind": "cocotb",
+      "toplevel": "ultra_fft_tw_rom",
+      "rtl_files": ["ultra_fft_tw_rom.sv"],
+      "cocotb_module": "tests.test_unit_blocks",
+      "cocotb_testcase": "test_tw_rom_all_quadrants",
+      "rtl_config": {"fft_point": 256, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Exhaustive 0..N-1 twiddle ROM & 4-quadrant reconstruction check"
+    },
+    {
+      "id": "U-BTF-01",
+      "priority": "P1",
+      "suites": ["unit", "full"],
+      "kind": "cocotb",
+      "toplevel": "ultra_fft_btf",
+      "rtl_files": ["ultra_fft_btf.sv"],
+      "cocotb_module": "tests.test_unit_blocks",
+      "cocotb_testcase": "test_btf_matrix_and_random",
+      "rtl_config": {"fft_point": 256, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Radix-4 butterfly 0.25*I4 identity matrix + 200 random vectors"
+    },
+    {
+      "id": "U-BTF-02",
+      "priority": "P1",
+      "suites": ["unit", "full"],
+      "kind": "cocotb",
+      "toplevel": "ultra_fft_btf",
+      "rtl_files": ["ultra_fft_btf.sv"],
+      "cocotb_module": "tests.test_unit_blocks",
+      "cocotb_testcase": "test_btf_convergent_ties",
+      "rtl_config": {"fft_point": 256, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Exact +/-0.5, +/-1.5, +/-2.5, +/-3.5 LSB convergent tie-breaking"
+    },
+    {
+      "id": "U-BTF-03",
+      "priority": "P1",
+      "suites": ["unit", "full"],
+      "kind": "cocotb",
+      "toplevel": "ultra_fft_btf",
+      "rtl_files": ["ultra_fft_btf.sv"],
+      "cocotb_module": "tests.test_unit_blocks",
+      "cocotb_testcase": "test_btf_independent_saturation",
+      "rtl_config": {"fft_point": 256, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Independent 8-channel Re/Im positive & negative saturation isolation"
+    },
+    {
+      "id": "U-COM-01",
+      "priority": "P1",
+      "suites": ["unit", "full"],
+      "kind": "cocotb",
+      "toplevel": "ultra_fft_commutator",
+      "rtl_files": ["ultra_fft_commutator.sv"],
+      "cocotb_module": "tests.test_unit_blocks",
+      "cocotb_testcase": "test_commutator_conflict_free",
+      "rtl_config": {"fft_point": 256, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true, "stage": 1},
+      "description": "Conflict-free 4-bank address mapping & 3-frame ping-pong streaming (STAGE=1)"
+    },
+    {
+      "id": "U-REV-01",
+      "priority": "P1",
+      "suites": ["unit", "full"],
+      "kind": "cocotb",
+      "toplevel": "ultra_fft_bit_rev",
+      "rtl_files": ["ultra_fft_bit_rev.sv"],
+      "cocotb_module": "tests.test_unit_blocks",
+      "cocotb_testcase": "test_bit_rev_streaming",
+      "rtl_config": {"fft_point": 256, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Radix-4 digit-reversal 3-frame back-to-back streaming"
+    },
+
+    {
+      "id": "F-SIG-01",
+      "priority": "P0",
+      "suites": ["smoke", "functional", "p0", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_functional",
+      "cocotb_testcase": "test_all_zero",
+      "rtl_config": {"fft_point": 256, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "All-zero input zero-bias verification"
+    },
+    {
+      "id": "F-SIG-02",
+      "priority": "P0",
+      "suites": ["smoke", "functional", "p0", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_functional",
+      "cocotb_testcase": "test_impulse_offsets",
+      "rtl_config": {"fft_point": 256, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Unit impulse at n=0 and offsets spanning all 4 lanes & RAM boundaries"
+    },
+    {
+      "id": "F-SIG-03",
+      "priority": "P0",
+      "suites": ["functional", "p0", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_functional",
+      "cocotb_testcase": "test_dc_and_nyquist",
+      "rtl_config": {"fft_point": 256, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "DC (+1,-1,+7.5,-8.0) and Nyquist (-1)^n with 1/N conservative scaling"
+    },
+    {
+      "id": "F-SIG-04",
+      "priority": "P0",
+      "suites": ["smoke", "functional", "p0", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_functional",
+      "cocotb_testcase": "test_single_tones",
+      "rtl_config": {"fft_point": 256, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Single complex tones across all lanes, quadrants, and prime bins"
+    },
+    {
+      "id": "F-SIG-05",
+      "priority": "P1",
+      "suites": ["functional", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_functional",
+      "cocotb_testcase": "test_non_integer_tone",
+      "rtl_config": {"fft_point": 256, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Non-integer frequency tone sinc leakage check"
+    },
+    {
+      "id": "F-SIG-06",
+      "priority": "P1",
+      "suites": ["functional", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_functional",
+      "cocotb_testcase": "test_linearity_and_conjugate_symmetry",
+      "rtl_config": {"fft_point": 256, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Linear superposition and real-input Hermitian conjugate symmetry"
+    },
+    {
+      "id": "F-SIG-07",
+      "priority": "P1",
+      "suites": ["functional", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_functional",
+      "cocotb_testcase": "test_linear_chirp",
+      "rtl_config": {"fft_point": 256, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Full-band linear FM chirp exercising all twiddle paths"
+    },
+    {
+      "id": "F-SIG-08",
+      "priority": "P0",
+      "suites": ["functional", "p0", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_functional",
+      "cocotb_testcase": "test_gaussian_nmse_benchmark",
+      "rtl_config": {"fft_point": 16384, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Thesis Sec 5.3.3 16384-pt complex Gaussian NMSE benchmark (-73.5 dB, <4 LSB)"
+    },
+    {
+      "id": "F-SIG-09",
+      "priority": "P0",
+      "suites": ["smoke", "functional", "p0", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_functional",
+      "cocotb_testcase": "test_ofdm_qpsk_16qam",
+      "rtl_config": {"fft_point": 16384, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "16384-pt back-to-back OFDM symbols (QPSK 3072 SC + 16QAM 1200 SC)"
+    },
+    {
+      "id": "F-SIG-10",
+      "priority": "P1",
+      "suites": ["functional", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_functional",
+      "cocotb_testcase": "test_two_tone_dynamic_range",
+      "rtl_config": {"fft_point": 1024, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Strong + weak (-60 dB) two-tone wideband spectrum detection dynamic range"
+    },
+
+    {
+      "id": "A-SCL-01",
+      "priority": "P0",
+      "suites": ["arithmetic", "p0", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_arithmetic",
+      "cocotb_testcase": "test_per_stage_asymmetric_scale",
+      "rtl_config": {"fft_point": 256, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Asymmetric per-stage cfg_scale bit-slicing verification"
+    },
+    {
+      "id": "A-SCL-02",
+      "priority": "P0",
+      "suites": ["arithmetic", "p0", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_arithmetic",
+      "cocotb_testcase": "test_fullscale_extremes",
+      "rtl_config": {"fft_point": 256, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Full-scale extremes (-32768 / +32767) wrap-around & saturation check"
+    },
+    {
+      "id": "A-OVF-01",
+      "priority": "P0",
+      "suites": ["arithmetic", "p0", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_arithmetic",
+      "cocotb_testcase": "test_directed_per_stage_overflow",
+      "rtl_config": {"fft_point": 256, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Directed per-stage first-overflow injection verifying sts_ovflo_stg[s]"
+    },
+    {
+      "id": "A-RND-01",
+      "priority": "P1",
+      "suites": ["arithmetic", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_arithmetic",
+      "cocotb_testcase": "test_rounding_bias_statistics",
+      "rtl_config": {"fft_point": 256, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "4-frame Gaussian rounding mean-bias statistical check"
+    },
+
+    {
+      "id": "T-STR-01",
+      "priority": "P0",
+      "suites": ["smoke", "timing", "p0", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_timing",
+      "cocotb_testcase": "test_single_frame_exact_latency",
+      "rtl_config": {"fft_point": 256, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Single-frame exact cycle latency, dout_vld duration & clean idle tails"
+    },
+    {
+      "id": "T-STR-02",
+      "priority": "P0",
+      "suites": ["smoke", "timing", "p0", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_timing",
+      "cocotb_testcase": "test_five_frames_back_to_back",
+      "rtl_config": {"fft_point": 256, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "5 heterogeneous frames zero-gap continuous ping-pong streaming"
+    },
+    {
+      "id": "T-STR-03",
+      "priority": "P0",
+      "suites": ["timing", "p0", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_timing",
+      "cocotb_testcase": "test_din_start_auto_wrap",
+      "rtl_config": {"fft_point": 256, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Continuous 3 frames with din_start=[1,0,1] auto-wrap consistency"
+    },
+    {
+      "id": "T-STR-04",
+      "priority": "P0",
+      "suites": ["timing", "p0", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_timing",
+      "cocotb_testcase": "test_variable_interframe_gaps",
+      "rtl_config": {"fft_point": 256, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "5 frames with variable inter-frame idle gaps (1, 2, 3, N/8, N+32)"
+    },
+    {
+      "id": "T-RST-01",
+      "priority": "P0",
+      "suites": ["timing", "p0", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_timing",
+      "cocotb_testcase": "test_mid_frame_reset_recovery",
+      "rtl_config": {"fft_point": 256, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Synchronous reset mid-write / mid-stage / mid-bit-rev & clean recovery"
+    },
+    {
+      "id": "T-CFG-01",
+      "priority": "P1",
+      "suites": ["timing", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_timing",
+      "cocotb_testcase": "test_dynamic_scale_after_drain",
+      "rtl_config": {"fft_point": 256, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Dynamic cfg_scale switch after pipeline drain without reset"
+    },
+    {
+      "id": "T-BUB-01",
+      "priority": "P1",
+      "suites": ["timing", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_timing",
+      "cocotb_testcase": "test_early_intraframe_bubbles",
+      "rtl_config": {"fft_point": 256, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Early intra-frame din_vld=0 bubbles before RD_SIGN threshold"
+    },
+
+    {
+      "id": "P-MAT-01",
+      "priority": "P0",
+      "suites": ["param_matrix", "p0", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_functional",
+      "cocotb_testcase": "test_param_matrix_check",
+      "rtl_config": {"fft_point": 16, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Param matrix: N=16 min-size boundary (CNT_WIDTH=2)"
+    },
+    {
+      "id": "P-MAT-02",
+      "priority": "P0",
+      "suites": ["param_matrix", "p0", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_functional",
+      "cocotb_testcase": "test_param_matrix_check",
+      "rtl_config": {"fft_point": 64, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Param matrix: N=64 3-stage middle-stage coverage"
+    },
+    {
+      "id": "P-MAT-03",
+      "priority": "P0",
+      "suites": ["param_matrix", "p0", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_functional",
+      "cocotb_testcase": "test_param_matrix_check",
+      "rtl_config": {"fft_point": 256, "data_width": 12, "tw_width": 14, "round_mode": "HALF_UP", "enable_bit_rev": true},
+      "description": "Param matrix: N=256 narrow asymmetric 12b/14b HALF_UP"
+    },
+    {
+      "id": "P-MAT-04",
+      "priority": "P0",
+      "suites": ["param_matrix", "p0", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_functional",
+      "cocotb_testcase": "test_param_matrix_check",
+      "rtl_config": {"fft_point": 1024, "data_width": 18, "tw_width": 18, "round_mode": "TRUNCATE", "enable_bit_rev": false},
+      "description": "Param matrix: N=1024 18b TRUNCATE ENABLE_BIT_REV=0"
+    },
+    {
+      "id": "P-MAT-05",
+      "priority": "P0",
+      "suites": ["param_matrix", "p0", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_functional",
+      "cocotb_testcase": "test_param_matrix_check",
+      "rtl_config": {"fft_point": 4096, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Param matrix: N=4096 6-stage classic configuration"
+    },
+    {
+      "id": "P-MAT-06",
+      "priority": "P0",
+      "suites": ["param_matrix", "p0", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_functional",
+      "cocotb_testcase": "test_param_matrix_check",
+      "rtl_config": {"fft_point": 16384, "data_width": 16, "tw_width": 16, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Param matrix: N=16384 7-stage default full-scale configuration"
+    },
+    {
+      "id": "P-MAT-07",
+      "priority": "P1",
+      "suites": ["param_matrix", "full"],
+      "kind": "cocotb",
+      "toplevel": "tb_harness",
+      "cocotb_module": "tests.test_top_functional",
+      "cocotb_testcase": "test_param_matrix_check",
+      "rtl_config": {"fft_point": 256, "data_width": 24, "tw_width": 24, "round_mode": "CONVERGENT", "enable_bit_rev": true},
+      "description": "Param matrix: N=256 24-bit high-precision path (PROD_WIDTH=51)"
+    },
+    {
+      "id": "P-NEG-01",
+      "priority": "P1",
+      "suites": ["param_matrix", "full"],
+      "kind": "cli_negative",
+      "description": "Negative CLI parameter rejection check for rtl/rtl_generator/top.py"
+    },
+    {
+      "id": "Q-LNT-01",
+      "priority": "P0",
+      "suites": ["param_matrix", "p0", "full"],
+      "kind": "lint",
+      "description": "Verilator --lint-only -Wall zero-warning check across all param matrix configs"
+    }
+  ]
+}

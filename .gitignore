@@ -1,0 +1,41 @@
+# Python / Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# Simulation & Build Artifacts
+model/output/
+sim_build/
+obj_dir/
+verification/logs/
+verification/bin/
+results.xml
+transcript
+modelsim.ini
+*.vcd
+*.fst
+*.wlf
+*.ghw
+*.log
+*.jou
+*.str
+
+# Vivado / EDA Projects & Installers
+vivado/
+*.bin
+*.xpr
+*.cache/
+*.hw/
+*.ip_user_files/
+*.sim/
+*.runs/
+
+# Editor / Local Tooling
+.claude/
+.vscode/
+.idea/
+.DS_Store
+*~
