@@ -104,9 +104,13 @@ On cycle $t$ ($t = 0, 1, \dots, N/4 - 1$), the bus carries 4 consecutive samples
 
 ## 4. Configuration Parameters & Scaling Schedule
 
-### 4.1 IP Generator & RTL Parameters
+### 4.1 IP Generator GUI & RTL Parameters
 
-Generate customized RTL via [rtl/rtl_generator/top.py](../rtl/rtl_generator/top.py):
+Customize and generate RTL either interactively via the Vivado-style PyQt5 GUI ([tools/ultra_fft_gui.py](../tools/ultra_fft_gui.py)) or via CLI ([rtl/rtl_generator/top.py](../rtl/rtl_generator/top.py)):
+
+```bash
+python3 tools/ultra_fft_gui.py
+```
 
 | Generator CLI Flag | RTL Parameter | Allowed Range | Default | Description |
 | :--- | :--- | :--- | :---: | :--- |

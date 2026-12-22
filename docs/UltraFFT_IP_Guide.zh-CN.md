@@ -104,9 +104,13 @@ flowchart LR
 
 ## 4. 参数配置与缩放调度（Configuration & Scaling Schedule）
 
-### 4.1 IP 生成器与 RTL 参数
+### 4.1 IP 可视化配置工具与 RTL 参数
 
-通过 [rtl/rtl_generator/top.py](../rtl/rtl_generator/top.py) 生成指定配置的 RTL 文件：
+可通过 Vivado 风格可视化工具 [tools/ultra_fft_gui.py](../tools/ultra_fft_gui.py)（左侧实时预览 IP Symbol、延迟、资源估算与端口表，右侧配置参数并一键生成）或 CLI [rtl/rtl_generator/top.py](../rtl/rtl_generator/top.py) 生成指定配置的 RTL：
+
+```bash
+python3 tools/ultra_fft_gui.py
+```
 
 | 生成器 CLI 参数 | RTL 参数 | 可选范围 | 默认值 | 说明 |
 | :--- | :--- | :--- | :---: | :--- |

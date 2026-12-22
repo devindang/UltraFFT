@@ -47,6 +47,8 @@ UltraFFT/
 │   │   ├── gen_ultra_fft_tw_rom.py
 │   │   └── gen_ultra_fft_bit_rev.py
 │   └── ultra_fft_*.sv               # Generated default 16384-pt SystemVerilog RTL
+├── tools/
+│   └── ultra_fft_gui.py             # Vivado-style PyQt5 IP Configurator GUI
 └── verification/
     ├── env/                         # Cocotb RM, Scoreboard, Stimulus Gen, BFM
     ├── tests/                       # Unit & top-level Cocotb test suites
@@ -63,13 +65,16 @@ UltraFFT/
 
 ## Quick Start
 
-### 1. Generate Custom IP RTL
+### 1. Generate Custom IP RTL (GUI or CLI)
 
 ```bash
-# Default: 16384-pt, 16-bit data/twiddle (Q2.14), CONVERGENT rounding, natural-order output
+# Option A: Launch Vivado-style PyQt5 IP Configurator GUI
+python3 tools/ultra_fft_gui.py
+
+# Option B: Generate via CLI (default 16384-pt, 16-bit data/twiddle Q2.14, CONVERGENT)
 python3 rtl/rtl_generator/top.py
 
-# Custom example: 4096-pt, 16-bit data, 18-bit twiddle, digit-reversal bypassed
+# Custom CLI example: 4096-pt, 16-bit data, 18-bit twiddle, digit-reversal bypassed
 python3 rtl/rtl_generator/top.py --fft-point 4096 --data-width 16 --tw-width 18 --no-bit-rev --out-dir rtl_4096
 ```
 

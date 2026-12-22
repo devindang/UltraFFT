@@ -47,6 +47,8 @@ UltraFFT/
 │   │   ├── gen_ultra_fft_tw_rom.py
 │   │   └── gen_ultra_fft_bit_rev.py
 │   └── ultra_fft_*.sv               # 生成的默认 16384 点 SystemVerilog RTL
+├── tools/
+│   └── ultra_fft_gui.py             # Vivado 风格 PyQt5 可视化 IP 配置工具
 └── verification/
     ├── env/                         # Cocotb RM、Scoreboard、激励生成器、BFM
     ├── tests/                       # 单元与顶层 Cocotb 测试套件
@@ -63,13 +65,16 @@ UltraFFT/
 
 ## 快速开始
 
-### 1. 生成自定义配置 RTL
+### 1. 生成自定义配置 RTL（GUI 或 CLI）
 
 ```bash
-# 默认 16384 点、16-bit 数据/旋转因子（Q2.14）、收敛舍入、自然序输出
+# 方式 A：启动 Vivado 风格可视化 IP 配置工具（实时查看端口、延迟、资源估算并一键生成）
+python3 tools/ultra_fft_gui.py
+
+# 方式 B：命令行生成（默认 16384 点、16-bit 数据/旋转因子 Q2.14、收敛舍入、自然序输出）
 python3 rtl/rtl_generator/top.py
 
-# 自定义示例：4096 点、16-bit 数据、18-bit 旋转因子、关闭码位倒序
+# 自定义 CLI 示例：4096 点、16-bit 数据、18-bit 旋转因子、关闭码位倒序
 python3 rtl/rtl_generator/top.py --fft-point 4096 --data-width 16 --tw-width 18 --no-bit-rev --out-dir rtl_4096
 ```
 
