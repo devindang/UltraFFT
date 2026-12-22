@@ -53,6 +53,8 @@ UltraFFT/
 ├── docs/
 │   ├── UltraFFT_IP_Guide.md         # IP 参考手册（英文）
 │   ├── UltraFFT_IP_Guide.zh-CN.md   # IP 参考手册（中文）
+│   ├── images/
+│   │   └── ultra_fft_gui.png        # IP 配置工具界面预览图
 │   └── verification/
 │       ├── testplan.md              # 6 维度 36 项测试点表（英文）
 │       ├── testplan.zh-CN.md        # 6 维度 36 项测试点表（中文）
@@ -89,6 +91,10 @@ UltraFFT/
 ## 快速开始
 
 ### 1. 生成自定义配置 RTL（GUI 或 CLI）
+
+可通过 Vivado 风格 PyQt5 可视化配置工具（`python3 tools/ultra_fft_gui.py`）实时查看 IP 符号、端口位宽、流水线延迟与 BRAM/DSP 资源估算并一键生成 RTL，或直接通过命令行生成：
+
+![UltraFFT IP 配置工具界面](docs/images/ultra_fft_gui.png)
 
 ```bash
 # 方式 A：启动 Vivado 风格可视化 IP 配置工具（实时查看端口、延迟、资源估算并一键生成）

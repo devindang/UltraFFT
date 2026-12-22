@@ -53,6 +53,8 @@ UltraFFT/
 ├── docs/
 │   ├── UltraFFT_IP_Guide.md         # IP Reference Guide (English)
 │   ├── UltraFFT_IP_Guide.zh-CN.md   # IP Reference Guide (Chinese)
+│   ├── images/
+│   │   └── ultra_fft_gui.png        # IP Configurator GUI preview
 │   └── verification/
 │       ├── testplan.md              # Structured verification testplan (English)
 │       ├── testplan.zh-CN.md        # Structured verification testplan (Chinese)
@@ -89,6 +91,10 @@ UltraFFT/
 ## Quick Start
 
 ### 1. Generate Custom IP RTL (GUI or CLI)
+
+Launch the Vivado-style PyQt5 IP Configurator (`python3 tools/ultra_fft_gui.py`) to inspect live port widths, latency, and BRAM/DSP estimates before generating RTL, or run the CLI generator directly:
+
+![UltraFFT IP Configurator GUI](docs/images/ultra_fft_gui.png)
 
 ```bash
 # Option A: Launch Vivado-style PyQt5 IP Configurator GUI
