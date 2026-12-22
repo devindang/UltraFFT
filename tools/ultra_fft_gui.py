@@ -24,7 +24,7 @@ import subprocess
 import sys
 
 from PyQt5.QtCore import Qt, QRectF
-from PyQt5.QtGui import QBrush, QColor, QFont, QPainter, QPainterPath, QPen, QPolygonF
+from PyQt5.QtGui import QBrush, QColor, QFont, QPainter, QPainterPath, QPalette, QPen, QPolygonF
 from PyQt5.QtWidgets import (
     QApplication,
     QButtonGroup,
@@ -246,9 +246,9 @@ class IPSymbolWidget(QWidget):
             p.drawLine(0, gy, w, gy)
 
         # Central IP Block Box
-        margin_x = max(72, int(w * 0.20))
-        margin_y = 26
-        box_w = max(180, w - 2 * margin_x)
+        margin_x = max(62, int(w * 0.14))
+        margin_y = 22
+        box_w = max(210, w - 2 * margin_x)
         box_h = max(290, h - 2 * margin_y)
         bx = (w - box_w) // 2
         by = (h - box_h) // 2
@@ -381,21 +381,22 @@ class IPSymbolWidget(QWidget):
         badge_rect = QRectF(bx + 10, by + box_h - 54, box_w - 20, 44)
         badge_path = QPainterPath()
         badge_path.addRoundedRect(badge_rect, 6, 6)
+        p.setBrush(Qt.NoBrush)
         p.fillPath(badge_path, QColor("#EFF6FF"))
-        p.setPen(QPen(QColor("#BFDBFE"), 1))
+        p.setPen(QPen(QColor("#93C5FD"), 1.2))
         p.drawPath(badge_path)
 
         p.setPen(QColor("#1E3A5F"))
         p.setFont(QFont("Monospace", 8, QFont.Bold))
         line1 = f"Latency: {self.metrics['lat_total']:,} cyc ({self.metrics['lat_us']:.2f} us)"
         line2 = (
-            f"Rate: {self.metrics['throughput_msps']:.1f} MSPS  |  "
-            f"BRAM36: {self.metrics['total_bram36']:.1f}  |  DSP: {self.metrics['dsp48']}"
+            f"{self.metrics['throughput_msps']:.1f} MSPS | "
+            f"BRAM36: {self.metrics['total_bram36']:.0f} | DSP: {self.metrics['dsp48']}"
         )
-        p.drawText(QRectF(badge_rect.x(), badge_rect.y() + 4, badge_rect.width(), 18), Qt.AlignCenter, line1)
-        p.setFont(QFont("Monospace", 7))
+        p.drawText(QRectF(badge_rect.x() + 4, badge_rect.y() + 4, badge_rect.width() - 8, 18), Qt.AlignCenter, line1)
+        p.setFont(QFont("Monospace", 8))
         p.setPen(QColor("#334155"))
-        p.drawText(QRectF(badge_rect.x(), badge_rect.y() + 22, badge_rect.width(), 18), Qt.AlignCenter, line2)
+        p.drawText(QRectF(badge_rect.x() + 4, badge_rect.y() + 22, badge_rect.width() - 8, 18), Qt.AlignCenter, line2)
 
 
 # =============================================================================
@@ -405,7 +406,7 @@ class UltraFFTConfigurator(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Customize IP — UltraFFT (v1.0)")
-        self.resize(1220, 760)
+        self.resize(1300, 780)
         self._scale_combos = []
         self._updating_scale_ui = False
 
@@ -414,22 +415,58 @@ class UltraFFTConfigurator(QMainWindow):
         self._reset_defaults()
 
     def _apply_vivado_style(self):
+        # Force consistent Fusion light palette so dark OS themes (KDE/GTK) never
+        # bleed black backgrounds / white text into tables, spinboxes, or combo boxes.
+        app = QApplication.instance()
+        if app is not None:
+            app.setStyle("Fusion")
+            pal = QPalette()
+            pal.setColor(QPalette.Window, QColor("#F1F5F9"))
+            pal.setColor(QPalette.WindowText, QColor("#0F172A"))
+            pal.setColor(QPalette.Base, QColor("#FFFFFF"))
+            pal.setColor(QPalette.AlternateBase, QColor("#F8FAFC"))
+            pal.setColor(QPalette.ToolTipBase, QColor("#FFFFFF"))
+            pal.setColor(QPalette.ToolTipText, QColor("#0F172A"))
+            pal.setColor(QPalette.Text, QColor("#0F172A"))
+            pal.setColor(QPalette.Button, QColor("#FFFFFF"))
+            pal.setColor(QPalette.ButtonText, QColor("#0F172A"))
+            pal.setColor(QPalette.BrightText, QColor("#DC2626"))
+            pal.setColor(QPalette.Highlight, QColor("#0284C7"))
+            pal.setColor(QPalette.HighlightedText, QColor("#FFFFFF"))
+            pal.setColor(QPalette.Disabled, QPalette.Text, QColor("#94A3B8"))
+            pal.setColor(QPalette.Disabled, QPalette.ButtonText, QColor("#94A3B8"))
+            app.setPalette(pal)
+
         self.setStyleSheet("""
-            QMainWindow { background-color: #F1F5F9; }
+            QMainWindow {
+                background-color: #F1F5F9;
+                color: #0F172A;
+            }
+            QWidget {
+                color: #0F172A;
+                font-family: "Sans Serif";
+                font-size: 12px;
+            }
+            QLabel {
+                background: transparent;
+                color: #1E293B;
+            }
             QGroupBox {
                 font-weight: bold;
-                color: #1E293B;
+                color: #1E3A5F;
                 border: 1px solid #CBD5E1;
                 border-radius: 6px;
-                margin-top: 10px;
-                padding-top: 10px;
+                margin-top: 12px;
+                padding: 12px 10px 10px 10px;
                 background-color: #FFFFFF;
             }
             QGroupBox::title {
                 subcontrol-origin: margin;
+                subcontrol-position: top left;
                 left: 10px;
                 padding: 0 6px;
                 color: #1E3A5F;
+                background-color: #FFFFFF;
             }
             QTabWidget::pane {
                 border: 1px solid #CBD5E1;
@@ -440,48 +477,110 @@ class UltraFFTConfigurator(QMainWindow):
             QTabBar::tab {
                 background: #E2E8F0;
                 color: #334155;
-                padding: 7px 14px;
-                margin-right: 2px;
-                border-top-left-radius: 4px;
-                border-top-right-radius: 4px;
-                font-weight: 600;
+                padding: 8px 20px;
+                min-height: 22px;
+                margin-right: 3px;
+                border: 1px solid #CBD5E1;
+                border-bottom: none;
+                border-top-left-radius: 5px;
+                border-top-right-radius: 5px;
+            }
+            QTabBar::tab:hover {
+                background: #EEF2F6;
+                color: #0F172A;
             }
             QTabBar::tab:selected {
                 background: #FFFFFF;
-                color: #1E3A5F;
+                color: #0F2942;
                 border: 1px solid #CBD5E1;
                 border-bottom: 2px solid #0284C7;
+            }
+            QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox {
+                background-color: #FFFFFF;
+                color: #0F172A;
+                border: 1px solid #CBD5E1;
+                border-radius: 4px;
+                padding: 4px 8px;
+                min-height: 22px;
+                selection-background-color: #0284C7;
+                selection-color: #FFFFFF;
+            }
+            QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus {
+                border: 1px solid #0284C7;
+            }
+            QLineEdit:read-only {
+                background-color: #F8FAFC;
+                color: #334155;
+            }
+            QComboBox QAbstractItemView {
+                background-color: #FFFFFF;
+                color: #0F172A;
+                border: 1px solid #CBD5E1;
+                selection-background-color: #E0F2FE;
+                selection-color: #0F2942;
+            }
+            QRadioButton, QCheckBox {
+                background: transparent;
+                color: #1E293B;
+                spacing: 6px;
+                padding: 2px 0;
             }
             QPushButton {
                 padding: 6px 14px;
                 border-radius: 4px;
                 border: 1px solid #94A3B8;
-                background: #FFFFFF;
+                background-color: #FFFFFF;
                 color: #1E293B;
                 font-weight: 600;
             }
-            QPushButton:hover { background: #F1F5F9; }
+            QPushButton:hover {
+                background-color: #F1F5F9;
+                border-color: #64748B;
+            }
             QPushButton#generateBtn {
-                background: #0284C7;
+                background-color: #0284C7;
                 color: #FFFFFF;
                 border: 1px solid #0369A1;
                 padding: 7px 22px;
                 font-size: 13px;
             }
-            QPushButton#generateBtn:hover { background: #0369A1; }
+            QPushButton#generateBtn:hover {
+                background-color: #0369A1;
+            }
             QTableWidget {
+                background-color: #FFFFFF;
+                alternate-background-color: #F8FAFC;
+                color: #0F172A;
                 gridline-color: #E2E8F0;
                 border: 1px solid #CBD5E1;
+                selection-background-color: #E0F2FE;
+                selection-color: #0F2942;
                 font-size: 12px;
+            }
+            QTableWidget::item {
+                padding: 4px 6px;
+                color: #0F172A;
             }
             QHeaderView::section {
                 background-color: #F1F5F9;
                 color: #1E293B;
                 font-weight: bold;
-                padding: 5px;
+                padding: 6px;
                 border: none;
                 border-bottom: 1px solid #CBD5E1;
                 border-right: 1px solid #E2E8F0;
+            }
+            QPlainTextEdit {
+                background-color: #F8FAFC;
+                color: #0F172A;
+                border: 1px solid #CBD5E1;
+                border-radius: 4px;
+                font-family: monospace;
+                font-size: 12px;
+                padding: 6px;
+            }
+            QSplitter::handle {
+                background-color: #CBD5E1;
             }
         """)
 
@@ -494,8 +593,9 @@ class UltraFFTConfigurator(QMainWindow):
 
         # ---- Top Vivado Banner ----
         banner = QFrame()
+        banner.setObjectName("topBanner")
         banner.setStyleSheet(
-            "QFrame { background: qlineargradient(x1:0, y1:0, x2:1, y2:0, "
+            "QFrame#topBanner { background: qlineargradient(x1:0, y1:0, x2:1, y2:0, "
             "stop:0 #0F2942, stop:1 #1E4976); border-radius: 6px; }"
         )
         b_lay = QHBoxLayout(banner)
@@ -526,7 +626,12 @@ class UltraFFTConfigurator(QMainWindow):
         splitter.setHandleWidth(6)
 
         # ================= LEFT PANE: IP Symbol + Details + Resources =================
+        tab_font = QFont("Sans Serif", 9, QFont.DemiBold)
         left_tabs = QTabWidget()
+        left_tabs.setElideMode(Qt.ElideNone)
+        left_tabs.setUsesScrollButtons(False)
+        left_tabs.tabBar().setExpanding(False)
+        left_tabs.tabBar().setFont(tab_font)
         self.left_tabs = left_tabs
 
         # Left Tab 1: IP Symbol
@@ -538,19 +643,21 @@ class UltraFFTConfigurator(QMainWindow):
         det_lay = QVBoxLayout(details_page)
         det_lay.setContentsMargins(8, 8, 8, 8)
         self.details_table = QTableWidget(0, 2)
+        self.details_table.setAlternatingRowColors(True)
         self.details_table.setHorizontalHeaderLabels(["Property", "Value"])
         self.details_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self.details_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
         self.details_table.verticalHeader().setVisible(False)
         self.details_table.setEditTriggers(QTableWidget.NoEditTriggers)
         det_lay.addWidget(self.details_table)
-        left_tabs.addTab(details_page, "Implementation Details")
+        left_tabs.addTab(details_page, "Details")
 
         # Left Tab 3: Resource Estimates
         res_page = QWidget()
         res_lay = QVBoxLayout(res_page)
         res_lay.setContentsMargins(8, 8, 8, 8)
         self.res_table = QTableWidget(0, 5)
+        self.res_table.setAlternatingRowColors(True)
         self.res_table.setHorizontalHeaderLabels(["Sub-Block", "BRAM36", "BRAM18", "DSP48", "Est. LUT / FF"])
         self.res_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
         for c in range(1, 5):
@@ -566,13 +673,14 @@ class UltraFFTConfigurator(QMainWindow):
         res_note.setWordWrap(True)
         res_note.setStyleSheet("color: #64748B; font-size: 11px; padding: 4px;")
         res_lay.addWidget(res_note)
-        left_tabs.addTab(res_page, "Resource Estimates")
+        left_tabs.addTab(res_page, "Resources")
 
         # Left Tab 4: Ports Table
         ports_page = QWidget()
         ports_lay = QVBoxLayout(ports_page)
         ports_lay.setContentsMargins(8, 8, 8, 8)
         self.ports_table = QTableWidget(0, 4)
+        self.ports_table.setAlternatingRowColors(True)
         self.ports_table.setHorizontalHeaderLabels(["Port", "Dir", "Width", "Description"])
         self.ports_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self.ports_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeToContents)
@@ -587,6 +695,10 @@ class UltraFFTConfigurator(QMainWindow):
 
         # ================= RIGHT PANE: Configuration Tabs =================
         right_tabs = QTabWidget()
+        right_tabs.setElideMode(Qt.ElideNone)
+        right_tabs.setUsesScrollButtons(False)
+        right_tabs.tabBar().setExpanding(False)
+        right_tabs.tabBar().setFont(tab_font)
         self.right_tabs = right_tabs
 
         # ---- Right Tab 1: Configuration ----
@@ -625,7 +737,7 @@ class UltraFFTConfigurator(QMainWindow):
         grp_order = QGroupBox("Output Ordering (ENABLE_BIT_REV)")
         ord_lay = QVBoxLayout(grp_order)
         self.rad_natural = QRadioButton("Natural Order (ENABLE_BIT_REV = 1)  — includes radix-4 digit-reversal stage")
-        self.rad_bitrev = QRadioButton("Digit-Reversed Order (ENABLE_BIT_REV = 0)  — bypass bit-rev, saves latency & BRAM")
+        self.rad_bitrev = QRadioButton("Digit-Reversed Order (ENABLE_BIT_REV = 0)  — bypass bit-rev, saves latency && BRAM")
         self.grp_ord_btns = QButtonGroup(self)
         self.grp_ord_btns.addButton(self.rad_natural)
         self.grp_ord_btns.addButton(self.rad_bitrev)
@@ -651,7 +763,7 @@ class UltraFFTConfigurator(QMainWindow):
         impl_lay.setContentsMargins(12, 12, 12, 12)
         impl_lay.setSpacing(12)
 
-        grp_prec = QGroupBox("Data & Phase Factor Precision")
+        grp_prec = QGroupBox("Data && Phase Factor Precision")
         form_prec = QFormLayout(grp_prec)
         form_prec.setSpacing(10)
 
@@ -750,7 +862,7 @@ class UltraFFTConfigurator(QMainWindow):
         gen_lay.setContentsMargins(12, 12, 12, 12)
         gen_lay.setSpacing(10)
 
-        grp_out = QGroupBox("Output & Post-Generation Check")
+        grp_out = QGroupBox("Output && Post-Generation Check")
         out_form = QFormLayout(grp_out)
 
         dir_row = QHBoxLayout()
@@ -780,7 +892,8 @@ class UltraFFTConfigurator(QMainWindow):
         self.txt_log = QPlainTextEdit()
         self.txt_log.setReadOnly(True)
         self.txt_log.setStyleSheet(
-            "background: #0F172A; color: #E2E8F0; font-family: monospace; font-size: 12px; padding: 6px;"
+            "background-color: #F8FAFC; color: #0F172A; border: 1px solid #CBD5E1; "
+            "font-family: monospace; font-size: 12px; padding: 6px;"
         )
         log_lay.addWidget(self.txt_log)
         gen_lay.addWidget(grp_log, 1)
@@ -788,7 +901,7 @@ class UltraFFTConfigurator(QMainWindow):
         right_tabs.addTab(gen_page, "Generation")
 
         splitter.addWidget(right_tabs)
-        splitter.setSizes([500, 700])
+        splitter.setSizes([560, 720])
         root_lay.addWidget(splitter, 1)
 
         # ---- Bottom Action Bar ----
@@ -897,17 +1010,22 @@ class UltraFFTConfigurator(QMainWindow):
         self._refresh_all()
 
     def _rebuild_scale_combos(self, preset_val: int = 1):
-        # Clear previous grid items
+        # Clear previous grid items immediately so no ghost widgets remain
         while self.scale_grid.count():
             item = self.scale_grid.takeAt(0)
-            if item.widget():
-                item.widget().deleteLater()
+            w = item.widget()
+            if w is not None:
+                w.hide()
+                w.setParent(None)
+                w.deleteLater()
         self._scale_combos.clear()
 
         n = int(self.cmb_fft_point.currentData() or 16384)
         num_stages = int(math.log2(n)) // 2
         self._updating_scale_ui = True
         for s in range(num_stages):
+            row = (s // 4) * 2
+            col = s % 4
             lbl = QLabel(f"Stage {s}")
             lbl.setAlignment(Qt.AlignCenter)
             lbl.setStyleSheet("font-size: 11px; color: #475569; font-weight: bold;")
@@ -915,8 +1033,8 @@ class UltraFFTConfigurator(QMainWindow):
             cmb.addItems(["00 (÷1)", "01 (÷2)", "10 (÷4)", "11 (÷8)"])
             cmb.setCurrentIndex(preset_val)
             cmb.currentIndexChanged.connect(self._on_custom_scale_changed)
-            self.scale_grid.addWidget(lbl, 0, s)
-            self.scale_grid.addWidget(cmb, 1, s)
+            self.scale_grid.addWidget(lbl, row, col)
+            self.scale_grid.addWidget(cmb, row + 1, col)
             self._scale_combos.append(cmb)
         self._updating_scale_ui = False
 
@@ -975,19 +1093,19 @@ class UltraFFTConfigurator(QMainWindow):
 
         # 5) Populate Implementation Details table
         detail_rows = [
-            ("Transform Length (FFT_POINT)", f"{m['fft_point']:,}  (4^{m['num_stages']})"),
-            ("Radix-4 Compute Stages", f"{m['num_stages']}  (Stage 0 .. Stage {m['num_stages']-1})"),
-            ("Output Ordering", "Natural Order (Bit-Rev Enabled)" if cfg["enable_bit_rev"] else "Radix-4 Digit-Reversed"),
-            ("Pipeline Latency (Cycles)", f"{m['lat_total']:,} cycles  (w/o bit-rev: {m['lat_no_rev']:,})"),
-            ("Pipeline Latency (Time)", f"{m['lat_us']:.3f} µs  @ {cfg['clk_mhz']:.2f} MHz"),
-            ("Frame Duration (N / 4)", f"{m['bank_depth']:,} cycles  ({m['frame_us']:.3f} µs)"),
-            ("Continuous Throughput", f"{m['throughput_msps']:.2f} MSPS  (4 complex samples/clk)"),
-            ("Commutator RD_SIGN Schedule", str(m["rd_signs"])),
-            ("Bit-Reverse RD_SIGN", str(m["rev_rd_sign"]) if cfg["enable_bit_rev"] else "Bypassed"),
-            ("I/O Flat Bus Width", f"{m['flat_width']} bits  (4 × {m['bus_width']}-bit complex)"),
-            ("Butterfly Sum Width (SUM_WIDTH)", f"{m['sum_width']} bits  (DATA_WIDTH + 2)"),
-            ("Butterfly Product Width (PROD_WIDTH)", f"{m['prod_width']} bits  (SUM_WIDTH + TW_WIDTH + 1)"),
-            ("Twiddle Factor Format", f"Q2.{m['tw_frac']}  (TW_WIDTH = {tw}, exact ±1.0)"),
+            ("FFT_POINT", f"{m['fft_point']:,}  (4^{m['num_stages']})"),
+            ("Compute Stages", f"{m['num_stages']}  (Stage 0 .. {m['num_stages']-1})"),
+            ("Output Order", "Natural (Bit-Rev On)" if cfg["enable_bit_rev"] else "Digit-Reversed (Bypass)"),
+            ("Latency (Cycles)", f"{m['lat_total']:,} cyc  (no-rev: {m['lat_no_rev']:,})"),
+            ("Latency (Time)", f"{m['lat_us']:.3f} µs @ {cfg['clk_mhz']:.2f} MHz"),
+            ("Frame Cycles", f"{m['bank_depth']:,} cyc  ({m['frame_us']:.3f} µs)"),
+            ("Throughput", f"{m['throughput_msps']:.2f} MSPS  (4 samples/clk)"),
+            ("Stage RD_SIGN", str(m["rd_signs"])),
+            ("Bit-Rev RD_SIGN", str(m["rev_rd_sign"]) if cfg["enable_bit_rev"] else "Bypassed"),
+            ("I/O Bus Width", f"{m['flat_width']} bits  (4 × {m['bus_width']}b)"),
+            ("SUM_WIDTH", f"{m['sum_width']} bits  (DATA_WIDTH + 2)"),
+            ("PROD_WIDTH", f"{m['prod_width']} bits  (SUM + TW + 1)"),
+            ("Twiddle Format", f"Q2.{m['tw_frac']}  (TW={tw}b, exact ±1.0)"),
             ("Rounding Mode", cfg["round_mode"]),
         ]
         self.details_table.setRowCount(len(detail_rows))
@@ -1002,27 +1120,27 @@ class UltraFFTConfigurator(QMainWindow):
         # 6) Populate Resource Estimates table
         res_rows = [
             (
-                f"Commutator RAMs ({m['num_stages']}×4 banks, {2*m['bank_depth']}×{m['bus_width']})",
+                f"Commutator RAM ({m['num_stages']}×4)",
                 f"{m['comm_bram18']/2:.1f}", f"{m['comm_bram18']}", "0",
                 f"~{m['num_stages']*(4*m['bus_width']*2+120):,} / ~{m['num_stages']*(4*m['bus_width']*4+8*m['cnt_width']+64):,}",
             ),
             (
-                f"Twiddle ROMs ({m['num_stages']-1}×3 ROMs, {m['bank_depth']}×{2*tw})",
+                f"Twiddle ROM ({m['num_stages']-1}×3)",
                 f"{m['tw_bram18']/2:.1f}", f"{m['tw_bram18']}", "0",
                 f"~{(m['num_stages']-1)*3*(2*tw+40):,} / ~{(m['num_stages']-1)*3*(4*tw+16):,}",
             ),
             (
-                f"Radix-4 Butterflies ({m['num_stages']} stages)",
+                f"R4 Butterfly ({m['num_stages']} stg)",
                 "0.0", "0", f"{m['dsp48']}",
                 f"~{m['num_stages']*(8*m['sum_width']+8*(dw+18)+160):,} / ~{m['num_stages']*(8*m['sum_width']+6*m['prod_width']+4*m['bus_width']+6*tw+32):,}",
             ),
             (
-                "Digit-Reversal (Bit-Rev)" if cfg["enable_bit_rev"] else "Digit-Reversal (Bypassed)",
+                "Bit-Reverse" if cfg["enable_bit_rev"] else "Bit-Reverse (Off)",
                 f"{m['rev_bram18']/2:.1f}", f"{m['rev_bram18']}", "0",
                 f"~{4*m['bus_width']*2+120:,} / ~{4*m['bus_width']*4+8*m['cnt_width']+64:,}" if cfg["enable_bit_rev"] else "0 / 0",
             ),
             (
-                "TOTAL (Estimated)",
+                "TOTAL (Est.)",
                 f"{m['total_bram36']:.1f}", f"{m['total_bram18']}", f"{m['dsp48']}",
                 f"~{m['luts']:,} / ~{m['ffs']:,}",
             ),
@@ -1059,6 +1177,7 @@ class UltraFFTConfigurator(QMainWindow):
         # 8) Update CLI preview
         cmd_list = self.build_cli_args(cfg)
         self.edt_cmd_preview.setText(" ".join(cmd_list))
+        self.edt_cmd_preview.setCursorPosition(0)
 
     # -------------------------------------------------------------------------
     # IP Generation Action
